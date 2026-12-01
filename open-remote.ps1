@@ -14,8 +14,10 @@ param(
 # Some credential setups write https://user@github.com/... or https://user:token@github.com/...
 # The page never needs that part, so drop it (and keep it out of the error message too).
 # Any scheme, up to the last @ before the path; ? and # end the authority.
-# A plain git@ (ssh://git@github.com/...) is the SSH user, not a credential: keep it.
-$Remote = $Remote -replace '^([a-z][a-z0-9+.-]*://)(?!git@)[^/?#]*@', '$1'
+# ssh://git@... is the SSH user, not a credential: keep that one.
+if ($Remote -match '^([a-z][a-z0-9+.-]*://)([^/?#]*)@(.*)$' -and -not ($Matches[1] -eq 'ssh://' -and $Matches[2] -eq 'git')) {
+    $Remote = $Matches[1] + $Matches[3]
+}
 
 $prefixes = @('git@github.com:', 'ssh://git@github.com/', 'https://github.com/', 'http://github.com/', 'git://github.com/')
 $repoPath = $null
@@ -29,7 +31,7 @@ foreach ($prefix in $prefixes) {
 # `.` and `..` would pass the character check, then the browser would resolve them to another page.
 if ($null -eq $repoPath -or $repoPath -notmatch '^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$' -or $repoPath -match '(^|/)\.{1,2}(/|$)') {
     # An scp-style remote can carry user:password@ too; never print it.
-    [Console]::Error.WriteLine("Not a GitHub remote: $($Remote -replace '^[^@/]*:[^@/]*@', '***@')")
+    [Console]::Error.WriteLine("Not a GitHub remote: $($Remote -replace '^[^/]*@', '***@')")
     exit 1
 }
 
