@@ -239,7 +239,15 @@ test_does_not_turn_a_query_into_a_github_host() {
   assert_eq "$RUN_STATUS" "1" "a query before @ must not become github.com"
 }
 
+test_keeps_the_ssh_git_user() {
+  setup_test_root
+  run_ghopen "$TEST_ROOT/repo" TEST_LOG="$TEST_ROOT/log.txt" TEST_REMOTE_URL="ssh://git@github.com/mike/repo.git"
+  assert_eq "$RUN_STATUS" "0" "ssh://git@github.com remote should open"
+  assert_contains "$(cat "$TEST_ROOT/log.txt")" "open:https://github.com/mike/repo" "should open the ssh remote's repo"
+}
+
 test_errors_outside_git_repo
+test_keeps_the_ssh_git_user
 test_strips_credentials_from_https_remote
 test_never_prints_credentials_in_other_remote_shapes
 test_does_not_turn_a_query_into_a_github_host

@@ -42,7 +42,8 @@ build_github_url() {
   # https://evil.com?@github.com/... isn't turned into a GitHub URL.
   local lower
   lower="$(printf '%s' "$remote" | tr '[:upper:]' '[:lower:]')"
-  if [[ "$lower" =~ ^([a-z][a-z0-9+.-]*://)[^/?#]*@ ]]; then
+  # A plain git@ (ssh://git@github.com/...) is the SSH user, not a credential: keep it.
+  if [[ "$lower" =~ ^([a-z][a-z0-9+.-]*://)([^/?#]*)@ && "${BASH_REMATCH[2]}" != git ]]; then
     local scheme="${BASH_REMATCH[1]}" userinfo_end
     userinfo_end="${#BASH_REMATCH[0]}"
     remote="${scheme}${remote:$userinfo_end}"

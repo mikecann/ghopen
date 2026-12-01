@@ -14,7 +14,8 @@ param(
 # Some credential setups write https://user@github.com/... or https://user:token@github.com/...
 # The page never needs that part, so drop it (and keep it out of the error message too).
 # Any scheme, up to the last @ before the path; ? and # end the authority.
-$Remote = $Remote -replace '^([a-z][a-z0-9+.-]*://)[^/?#]*@', '$1'
+# A plain git@ (ssh://git@github.com/...) is the SSH user, not a credential: keep it.
+$Remote = $Remote -replace '^([a-z][a-z0-9+.-]*://)(?!git@)[^/?#]*@', '$1'
 
 $prefixes = @('git@github.com:', 'ssh://git@github.com/', 'https://github.com/', 'http://github.com/', 'git://github.com/')
 $repoPath = $null
