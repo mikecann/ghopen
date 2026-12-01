@@ -37,6 +37,18 @@ build_github_url() {
   local remote="$1"
   local repo_path=""
 
+  # Drop user[:token]@ from a URL remote (any scheme, any case, up to the last @ before the
+  # path), so it neither breaks the match nor gets printed. ? and # end the authority, so
+  # https://evil.com?@github.com/... isn't turned into a GitHub URL.
+  local lower
+  lower="$(printf '%s' "$remote" | tr '[:upper:]' '[:lower:]')"
+  # ssh://git@... is the SSH user, not a credential: keep that one.
+  if [[ "$lower" =~ ^([a-z][a-z0-9+.-]*://)([^/?#]*)@ ]] && ! [[ "${BASH_REMATCH[1]}" == ssh:// && "${BASH_REMATCH[2]}" == git ]]; then
+    local scheme="${BASH_REMATCH[1]}" userinfo_end
+    userinfo_end="${#BASH_REMATCH[0]}"
+    remote="${scheme}${remote:$userinfo_end}"
+  fi
+
   case "$remote" in
     git@github.com:*)
       repo_path="${remote#git@github.com:}"
@@ -54,7 +66,8 @@ build_github_url() {
       repo_path="${remote#git://github.com/}"
       ;;
     *)
-      echo "Not a GitHub remote: $remote" >&2
+      # An scp-style remote can carry user:password@ too; never print it.
+      echo "Not a GitHub remote: $(printf '%s' "$remote" | sed -E 's#^[^/]*@#***@#')" >&2
       return 1
       ;;
   esac
