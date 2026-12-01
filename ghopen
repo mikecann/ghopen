@@ -116,6 +116,11 @@ open_remote_url() {
 }
 
 main() {
+  if [ "${1:-}" = "-h" ] || [ "${1:-}" = "--help" ]; then
+    echo "Usage: ghopen   open this branch's pull request on GitHub, or the repo if it has none (takes no arguments)"
+    return 0
+  fi
+
   ensure_git_repo || return 1
 
   if try_open_pr; then

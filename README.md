@@ -73,7 +73,7 @@ From any directory inside a git repo:
 ghopen
 ```
 
-No arguments needed. On Windows you can also right-click a folder or the background inside an open folder and choose **Mike's Tools > Open on GitHub**. On Windows 11, choose **Show more options** first to reach the classic menu.
+No arguments needed. `ghopen --help` prints what it does on macOS and opens nothing. On Windows you can also right-click a folder or the background inside an open folder and choose **Mike's Tools > Open on GitHub**. On Windows 11, choose **Show more options** first to reach the classic menu.
 
 ## Behaviour
 

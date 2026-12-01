@@ -255,6 +255,21 @@ test_strips_a_git_user_from_https() {
   assert_eq "$RUN_STATUS" "0" "https://git@github.com should open"
 }
 
+# Agents try --help first; it used to open a browser tab.
+test_help_prints_usage_and_opens_nothing() {
+  setup_test_root
+  create_fake_gh
+  set +e
+  RUN_OUTPUT="$(cd "$TEST_ROOT/repo" && env TEST_LOG="$TEST_ROOT/log.txt" PATH="$TEST_ROOT/bin:$PATH" "$GHOPEN_SCRIPT" --help 2>&1)"
+  RUN_STATUS=$?
+  set -e
+
+  assert_eq "$RUN_STATUS" "0" "--help should succeed"
+  assert_contains "$RUN_OUTPUT" "Usage: ghopen" "--help should print usage"
+  assert_eq "$([ -e "$TEST_ROOT/log.txt" ] && echo opened || echo nothing)" "nothing" "--help must not open anything"
+}
+
+test_help_prints_usage_and_opens_nothing
 test_errors_outside_git_repo
 test_keeps_the_ssh_git_user
 test_strips_a_git_user_from_https
