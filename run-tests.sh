@@ -193,7 +193,33 @@ test_rejects_non_github_remote() {
   assert_contains "$RUN_OUTPUT" "Not a GitHub remote" "non GitHub remote message"
 }
 
+test_strips_credentials_from_https_remote() {
+  setup_test_root
+  run_ghopen \
+    "$TEST_ROOT/repo" \
+    TEST_LOG="$TEST_ROOT/log.txt" \
+    TEST_REMOTE_URL="https://x-access-token:ghp_secret123@github.com/mike/repo.git"
+
+  assert_eq "$RUN_STATUS" "0" "credential remote should open"
+  assert_contains "$(cat "$TEST_ROOT/log.txt")" "open:https://github.com/mike/repo" "should open the repo without credentials"
+}
+
+test_never_prints_credentials_from_a_remote() {
+  setup_test_root
+  run_ghopen \
+    "$TEST_ROOT/repo" \
+    TEST_LOG="$TEST_ROOT/log.txt" \
+    TEST_REMOTE_URL="https://user:ghp_secret123@gitlab.com/mike/repo.git"
+
+  assert_eq "$RUN_STATUS" "1" "non GitHub remote should fail"
+  case "$RUN_OUTPUT" in
+    *ghp_secret123*) fail "printed the remote's credential: $RUN_OUTPUT" ;;
+  esac
+}
+
 test_errors_outside_git_repo
+test_strips_credentials_from_https_remote
+test_never_prints_credentials_from_a_remote
 test_opens_pr_with_gh
 test_falls_back_to_gh_browse
 test_falls_back_to_open_without_gh
